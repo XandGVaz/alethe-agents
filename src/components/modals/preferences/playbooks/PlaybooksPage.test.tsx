@@ -120,6 +120,29 @@ describe('PlaybooksPage', { timeout: 20_000 }, () => {
     )
   })
 
+  it('saves the edited routing even after viewing another preset', async () => {
+    const { container } = render(<PlaybooksPage />)
+    await screen.findByText('Narrow task?')
+
+    fireEvent.click(screen.getByRole('button', { name: /Economy/ }))
+    const builder = await waitFor(() => {
+      const node = container.querySelector('[data-node="role:builder"]')
+      if (!node) throw new Error('builder role not drawn')
+      return node
+    })
+    fireEvent.pointerDown(builder, { clientX: 10, clientY: 10, pointerId: 1 })
+    fireEvent.pointerUp(builder, { clientX: 10, clientY: 10, pointerId: 1 })
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'read-only' }))
+
+    fireEvent.click(screen.getByRole('button', { name: /Performance/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(orchestratorSavePlaybooks).toHaveBeenCalledTimes(1))
+    const saved = vi.mocked(orchestratorSavePlaybooks).mock.calls[0][0]
+    expect(saved).toContain('basedOn: economy')
+    expect(saved).toMatch(/name: builder, agent: codex[^\n]*readOnly: true/)
+  })
+
   it('changes a rule for every role on the active profile only', async () => {
     render(<PlaybooksPage />)
     await screen.findByText('Narrow task?')
@@ -145,5 +168,59 @@ describe('PlaybooksPage', { timeout: 20_000 }, () => {
     expect((await screen.findByRole('alert')).textContent).toContain(
       'Could not read the playbooks: line 1:',
     )
+  })
+
+  it('shows built-in opencode/copilot, adapter promptFlag/denyArgs, and model efforts', async () => {
+    const yaml = `version: 1
+providers: [opencode, copilot, kiro]
+models:
+  kiro:
+    - { id: kiro-fast, efforts: [low, medium] }
+    - { id: kiro-none, efforts: [] }
+adapters:
+  copilot:
+    command: copilot
+    promptFlag: "-p"
+  kiro:
+    command: kiro-cli
+    args: [chat]
+    promptTransport: argument
+    outputFormat: text
+    modelFlag: "--model"
+    effortFlag: "--effort"
+    promptFlag: "-p"
+    denyArgs: ["--deny-tool", "shell({command})"]
+    checked: "kiro-cli chat --help"
+playbooks:
+  direct:
+    name: Direct
+    phases:
+      - { id: plan, role: planner, who: lead, tier: strong, then: done }
+`
+    vi.mocked(orchestratorPlaybooks).mockResolvedValue({ text: yaml, path: PATH, custom: true })
+    const open = async (provider: string) => {
+      const view = render(<PlaybooksPage />)
+      await screen.findByRole('application', { name: 'Flow of the selected playbook' })
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${provider} \\d+$`) }))
+      return view
+    }
+
+    let view = await open('Copilot')
+    expect(await screen.findByText('Provider · built-in adapter')).toBeTruthy()
+    expect(screen.queryByText('Prompt flag')).toBeNull()
+    view.unmount()
+
+    view = await open('OpenCode')
+    expect(await screen.findByText('Provider · built-in adapter')).toBeTruthy()
+    view.unmount()
+
+    await open('Kiro')
+    expect(await screen.findByText('Provider · custom adapter')).toBeTruthy()
+    expect(screen.getByText('Prompt flag')).toBeTruthy()
+    expect(screen.getByText('-p')).toBeTruthy()
+    expect(screen.getByText('Deny args')).toBeTruthy()
+    expect(screen.getByText('--deny-tool shell({command})')).toBeTruthy()
+    expect(screen.getByText('efforts: low, medium')).toBeTruthy()
+    expect(screen.getByText('efforts: none')).toBeTruthy()
   })
 })

@@ -3,6 +3,7 @@ import {
   BUILT_IN_PROVIDERS,
   type ChecksId,
   EFFORT_CLASSES,
+  EFFORTS,
   OUTCOMES,
   PLENTY,
   type ProviderDef,
@@ -242,7 +243,10 @@ function buildCatalog(data: Record<string, unknown>): Record<string, ProviderDef
       cli: isMap(adapter) && typeof adapter.command === 'string' ? adapter.command : id,
       adapter: 'custom',
       readOnly: false,
-      effort: false,
+      effort:
+        isMap(adapter) &&
+        typeof adapter.effortFlag === 'string' &&
+        adapter.effortFlag.startsWith('-'),
       reader: false,
       models: [],
       windows: [
@@ -273,15 +277,40 @@ function buildPatterns(catalog: Record<string, ProviderDef>): Patterns {
   }
 }
 
-function loadedRouting(data: Record<string, unknown>): {
-  key: RoutingPresetKey
-  roles: RoutingRoleDef[]
-  rules: RoutingRuleDef[]
-} | null {
+function extraOf(
+  obj: Record<string, unknown>,
+  known: readonly string[],
+): Record<string, unknown> | undefined {
+  const entries = Object.entries(obj).filter(([key]) => !known.includes(key))
+  return entries.length ? clone(Object.fromEntries(entries)) : undefined
+}
+
+type SavedRouting = { roles: RoutingRoleDef[]; rules: RoutingRuleDef[] }
+
+function routingBasedOn(data: Record<string, unknown>): RoutingPresetKey | null {
   const routing = data.routing
+  return (isMap(routing) && ROUTING_KEYS.find((id) => id === routing.basedOn)) || null
+}
+
+function loadedRouting(
+  data: Record<string, unknown>,
+): Partial<Record<RoutingPresetKey, SavedRouting>> {
+  const routing = data.routing
+  const found: Partial<Record<RoutingPresetKey, SavedRouting>> = {}
+  if (!isMap(routing)) return found
+  const presets = isMap(routing.presets) ? routing.presets : {}
+  ROUTING_KEYS.forEach((key) => {
+    const preset = savedRoutingPreset(presets[key])
+    if (preset) found[key] = preset
+  })
+  const basedOn = routingBasedOn(data)
+  const active = basedOn ? savedRoutingPreset(routing) : null
+  if (basedOn && active) found[basedOn] = active
+  return found
+}
+
+function savedRoutingPreset(routing: unknown): SavedRouting | null {
   if (!isMap(routing) || !Array.isArray(routing.roles) || !Array.isArray(routing.rules)) return null
-  const key = ROUTING_KEYS.find((id) => id === routing.basedOn)
-  if (!key) return null
   const text = (value: unknown) => (typeof value === 'string' && value !== 'default' ? value : null)
   const strings = (value: unknown) =>
     Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
@@ -292,6 +321,7 @@ function loadedRouting(data: Record<string, unknown>): {
     effort: text(role.effort),
     readOnly: role.readOnly === true,
     fallback: text(role.fallback),
+    extra: extraOf(role, ['name', 'agent', 'model', 'effort', 'readOnly', 'fallback']),
   }))
   const rules = routing.rules.filter(isMap).map((rule) => ({
     kinds: strings(isMap(rule.when) ? rule.when.kinds : undefined),
@@ -300,10 +330,13 @@ function loadedRouting(data: Record<string, unknown>): {
       agent: String(gate.agent ?? 'claude'),
       window: String(gate.window ?? 'opus'),
       below: Number(gate.below ?? 50),
+      extra: extraOf(gate, ['agent', 'window', 'below']),
     })),
     role: String(rule.role ?? ''),
+    extra: extraOf(rule, ['when', 'onlyIf', 'role']),
+    whenExtra: isMap(rule.when) ? extraOf(rule.when, ['kinds', 'efforts']) : undefined,
   }))
-  return { key, roles, rules }
+  return { roles, rules }
 }
 
 function buildWorkflows(data: Record<string, unknown>): Record<string, Workflow> {
@@ -328,7 +361,7 @@ function buildWorkflows(data: Record<string, unknown>): Record<string, Workflow>
     })
   const loaded = loadedRouting(data)
   ROUTING_KEYS.forEach((key) => {
-    const preset = loaded?.key === key ? loaded : routingPreset(key)
+    const preset = loaded[key] ?? routingPreset(key)
     workflows[`routing:${key}`] = {
       id: `routing:${key}`,
       kind: 'routing',
@@ -351,7 +384,7 @@ export function createPlaybooksState(text: string, today = new Date()): Playbook
       ? (data.profiles as Record<string, Profile>)
       : { base: { name: 'Base', summary: 'The tiers as written.' } },
   )
-  const routingBase = loadedRouting(data)?.key ?? 'balanced'
+  const routingBase = routingBasedOn(data) ?? 'balanced'
   const state: PlaybooksState = {
     data,
     catalog,
@@ -413,7 +446,7 @@ export const providerLabel = (s: PlaybooksState, id: string) => s.catalog[id]?.l
 const modelIdOf = (model: unknown) =>
   isMap(model) ? (model.id as string | undefined) : (model as string | undefined)
 
-function recordedModels(s: PlaybooksState, id: string): unknown[] {
+export function recordedModels(s: PlaybooksState, id: string): unknown[] {
   const models = isMap(s.data.models) ? s.data.models[id] : undefined
   return Array.isArray(models) ? models : []
 }
@@ -428,6 +461,27 @@ export function modelsOf(s: PlaybooksState, id: string): string[] {
 export function modelCost(s: PlaybooksState, id: string, model: string): number | null {
   const found = recordedModels(s, id).find((entry) => isMap(entry) && entry.id === model)
   return isMap(found) && typeof found.cost === 'number' ? found.cost : null
+}
+
+export function modelEfforts(
+  s: PlaybooksState,
+  id: string,
+  model: string | null | undefined,
+): string[] | null {
+  if (!model) return null
+  const found = recordedModels(s, id).find((entry) => isMap(entry) && entry.id === model)
+  if (!isMap(found) || !Array.isArray(found.efforts)) return null
+  return found.efforts.filter((item): item is string => typeof item === 'string')
+}
+
+export function effortOptionsFor(
+  s: PlaybooksState,
+  id: string,
+  model: string | null | undefined,
+  current?: string | null,
+): string[] {
+  const base = modelEfforts(s, id, model) ?? EFFORTS
+  return current && !base.includes(current) ? [...base, current] : base
 }
 
 export const modelOwner = (s: PlaybooksState, model: string) =>
@@ -900,6 +954,26 @@ export const workflowNow = (s: PlaybooksState) => s.workflows[s.wf]
 export const isEdited = (s: PlaybooksState) =>
   s.globalEdited || Object.values(s.workflows).some((wf) => wf.edited)
 
+const TOP_KEYS = [
+  'version',
+  'goal',
+  'setup',
+  'principles',
+  'providers',
+  'models',
+  'adapters',
+  'routes',
+  'tiers',
+  'quota',
+  'budget',
+  'profile',
+  'profiles',
+  'pickOrder',
+  'playbooks',
+  'routing',
+  'sources',
+  'passive',
+]
 const PB_KEYS = ['name', 'goal', 'pickWhen', 'saves', 'avoidWhen', 'source', 'next', 'phases']
 const PHASE_KEYS = [
   'id',
@@ -935,6 +1009,55 @@ function ordered(obj: Record<string, unknown>, keys: string[]): Record<string, u
   return out
 }
 
+function routingOut(w: RoutingWorkflow): Record<string, unknown> {
+  return {
+    roles: w.roles.map((r) =>
+      ordered(
+        {
+          ...(r.extra ?? {}),
+          name: r.name,
+          agent: r.agent,
+          model: r.model ?? 'default',
+          effort: r.effort ?? 'default',
+          readOnly: r.readOnly,
+          fallback: r.fallback ?? undefined,
+        },
+        ['name', 'agent', 'model', 'effort', 'readOnly', 'fallback'],
+      ),
+    ),
+    rules: w.rules.map((r) =>
+      ordered(
+        {
+          ...(r.extra ?? {}),
+          when: ordered(
+            {
+              ...(r.whenExtra ?? {}),
+              kinds: r.kinds.length ? r.kinds : undefined,
+              efforts: r.efforts.length ? r.efforts : undefined,
+            },
+            ['kinds', 'efforts'],
+          ),
+          onlyIf: r.gates.length
+            ? r.gates.map((g) =>
+                ordered(
+                  {
+                    ...(g.extra ?? {}),
+                    agent: g.agent,
+                    window: g.window,
+                    below: g.below,
+                  },
+                  ['agent', 'window', 'below'],
+                ),
+              )
+            : undefined,
+          role: r.role,
+        },
+        ['when', 'onlyIf', 'role'],
+      ),
+    ),
+  }
+}
+
 export function exportData(s: PlaybooksState): Record<string, unknown> {
   const routing = s.workflows[s.routingWf] as RoutingWorkflow
   const playbooks: Record<string, unknown> = {}
@@ -947,8 +1070,8 @@ export function exportData(s: PlaybooksState): Record<string, unknown> {
           ordered(
             {
               ...p,
-              rules: p.rules?.length
-                ? p.rules.map((rule) => ({ if: rule.if, use: rule.use }))
+              rules: p.rules
+                ? p.rules.map((rule) => ordered({ ...rule }, ['if', 'use']))
                 : undefined,
             },
             PHASE_KEYS,
@@ -961,14 +1084,15 @@ export function exportData(s: PlaybooksState): Record<string, unknown> {
   const d = s.data
   return ordered(
     {
-      version: 1,
+      ...d,
+      version: typeof d.version === 'number' ? d.version : 1,
       goal: d.goal ?? 'orchestrate-and-save',
       setup: d.setup,
       principles: d.principles ?? [],
       providers: s.providers,
       models: d.models,
       adapters: d.adapters,
-      routes: Object.keys(s.routes).length ? s.routes : undefined,
+      routes: Object.keys(s.routes).length ? s.routes : d.routes,
       tiers: s.tiers,
       quota: s.quota,
       budget: s.budgetRule,
@@ -976,38 +1100,22 @@ export function exportData(s: PlaybooksState): Record<string, unknown> {
       profiles: s.profiles,
       pickOrder: d.pickOrder ?? [],
       playbooks,
-      routing: {
-        basedOn: routing.key,
-        roles: routing.roles.map((r) =>
-          ordered(
-            {
-              name: r.name,
-              agent: r.agent,
-              model: r.model ?? 'default',
-              effort: r.effort ?? 'default',
-              readOnly: r.readOnly,
-              fallback: r.fallback ?? undefined,
-            },
-            [],
+      routing: ordered(
+        {
+          ...(isMap(d.routing) ? extraOf(d.routing, ['basedOn', 'roles', 'rules', 'presets']) : {}),
+          basedOn: routing.key,
+          ...routingOut(routing),
+          presets: Object.fromEntries(
+            Object.values(s.workflows)
+              .filter((w): w is RoutingWorkflow => w.kind === 'routing' && w.id !== routing.id)
+              .map((w) => [w.key, routingOut(w)]),
           ),
-        ),
-        rules: routing.rules.map((r) =>
-          ordered(
-            {
-              when: {
-                kinds: r.kinds.length ? r.kinds : undefined,
-                efforts: r.efforts.length ? r.efforts : undefined,
-              },
-              onlyIf: r.gates.length ? r.gates : undefined,
-              role: r.role,
-            },
-            [],
-          ),
-        ),
-      },
+        },
+        ['basedOn', 'roles', 'rules', 'presets'],
+      ),
       sources: d.sources ?? [],
     },
-    [],
+    TOP_KEYS,
   )
 }
 
