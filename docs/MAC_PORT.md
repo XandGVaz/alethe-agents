@@ -36,6 +36,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (Linux WebKitGTK only; the Mac app has its own native terminal pipeline) · `platform` · fix(terminal): keep Linux terminals on the DOM renderer
+  - Files: `src/components/XTermView/terminalWebgl.ts`, `src/lib/platform.ts`
 - `skip` (Windows and Linux title bar only) · `ui` · `e263d536` fix(titlebar): keep the window buttons visible at any width on Windows and Linux
   - Files: `src/components/TitleBar/TitleBar.module.css`
 - `skip` (macOS removed from this repo; the Swift app is the Mac product) · `platform` · chore: remove macOS from the Tauri app
