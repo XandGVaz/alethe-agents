@@ -584,6 +584,7 @@ pub async fn spawn_pty(
                                                                           
         let mut carry: Vec<u8> = Vec::new();
         let mut batch: Vec<u8> = Vec::new();
+        let mut last_emit: Option<Instant> = None;
                                                                        
                                                                            
         let mut last_activity_emit: Option<Instant> = None;
@@ -715,8 +716,17 @@ pub async fn spawn_pty(
             }
 
                                                                      
-            let batch_started = Instant::now();
+            // Output after an idle gap (keystroke echo) goes out at once; only a running stream
+            // waits up to 16ms to coalesce, so typing does not pay the batching window.
             while batch.len() < 64 * 1024 {
+                match rx.try_recv() {
+                    Ok(chunk) => batch.extend_from_slice(&chunk),
+                    Err(_) => break,
+                }
+            }
+            let streaming = last_emit.is_some_and(|at| at.elapsed() < Duration::from_millis(16));
+            let batch_started = Instant::now();
+            while streaming && batch.len() < 64 * 1024 {
                 let remaining =
                     Duration::from_millis(16).saturating_sub(batch_started.elapsed());
                 if remaining.is_zero() {
@@ -771,8 +781,9 @@ pub async fn spawn_pty(
             }
 
             batch.clear();
+            last_emit = Some(Instant::now());
 
-                                                                     
+
             tokio::time::sleep(Duration::from_millis(2)).await;
         }
 

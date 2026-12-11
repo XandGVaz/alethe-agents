@@ -10,6 +10,11 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ## [Unreleased]
 
+### Fixed
+
+- **Faster typing in terminals.** Keystroke echo no longer waits for the 16 ms output batching
+  window; output is only coalesced while a program is streaming, so typing feels immediate.
+
 ## [1.7.5] — 2026-12-01
 
 ### Added
