@@ -36,6 +36,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (the Mac app has its own native terminal pipeline) · `backend` · fix(terminal): emit keystroke echo without waiting for the output batching window
+  - Files: `src-tauri/src/pty.rs`, `src/components/XTermView/useXtermSession.ts`
 - `pending` · `ui` · fix(playbooks): save every task routing preset in the playbooks file
   - Files: `src/lib/playbooks/state.ts`
   - Contract: `routing.presets.<economy|balanced|performance>` holds `{ roles, rules }` for each preset other than `basedOn`; the top-level `roles`/`rules` stay the active preset and win over a same-named entry in `presets`
