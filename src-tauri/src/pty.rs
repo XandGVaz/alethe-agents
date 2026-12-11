@@ -716,8 +716,6 @@ pub async fn spawn_pty(
             }
 
                                                                      
-            // Output after an idle gap (keystroke echo) goes out at once; only a running stream
-            // waits up to 16ms to coalesce, so typing does not pay the batching window.
             while batch.len() < 64 * 1024 {
                 match rx.try_recv() {
                     Ok(chunk) => batch.extend_from_slice(&chunk),

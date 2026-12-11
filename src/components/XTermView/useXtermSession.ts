@@ -451,7 +451,6 @@ export function useXtermSession(params: {
       : () => {}
     terminalRef.current = terminal
     const clampHorizontalScroll = () => {
-      // Runs on every keystroke and write: only touch what drifted, so it does not dirty layout.
       if (container.scrollLeft !== 0) container.scrollLeft = 0
       const xterm = container.querySelector<HTMLElement>('.xterm')
       const viewport = container.querySelector<HTMLElement>('.xterm-viewport')
