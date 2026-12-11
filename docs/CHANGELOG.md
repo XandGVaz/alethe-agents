@@ -14,6 +14,8 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 - **Faster typing in terminals.** Keystroke echo no longer waits for the 16 ms output batching
   window; output is only coalesced while a program is streaming, so typing feels immediate.
+- **Typing no longer lags in Linux terminals.** Linux terminals stay on the DOM renderer:
+  WebKitGTK runs without the DMABUF renderer, so each WebGL frame was read back through the CPU.
 
 ## [1.7.7] — 2026-12-08
 

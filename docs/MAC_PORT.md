@@ -44,6 +44,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 - `pending` · `ui` · fix(playbooks): save the routing preset that was edited, not the last one viewed
   - Files: `src/components/modals/preferences/playbooks/PlaybooksEditor.tsx`
   - Contract: the `routing` block in `alethe-playbooks.yaml` follows the routing preset last edited; opening a preset to look at it no longer changes `basedOn`
+- `skip` (Linux WebKitGTK only; the Mac app has its own native terminal pipeline) · `platform` · fix(terminal): keep Linux terminals on the DOM renderer
+  - Files: `src/components/XTermView/terminalWebgl.ts`, `src/lib/platform.ts`
 - `skip` (Windows and Linux title bar only) · `ui` · `e263d536` fix(titlebar): keep the window buttons visible at any width on Windows and Linux
   - Files: `src/components/TitleBar/TitleBar.module.css`
 - `skip` (macOS removed from this repo; the Swift app is the Mac product) · `platform` · chore: remove macOS from the Tauri app
