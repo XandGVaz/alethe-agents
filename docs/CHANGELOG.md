@@ -10,11 +10,63 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ## [Unreleased]
 
+### Added
+
+- **Shell commands in the chat with `!`.** In a chat, a message that starts with `!` (such as
+  `!git status`) runs as a terminal command in the chat's folder instead of going to the agent,
+  with the same shell a new terminal would start. The thread shows the command, how it ended and
+  what it printed (the last 64 KB, without colors), and the agent gets that output with your next
+  message, so you can ask about it. A command stops after 2 minutes, and Stop ends it earlier;
+  messages sent while it runs wait for it. The composer turns into shell mode as soon as you
+  type `!`.
+- **Quick shell.** A shell button in the chat header, `/shell` and Ctrl+Shift+` (the key left of
+  1) open a plain shell in a new pane of the project, in the chat's folder. Outside the chat view
+  the shortcut opens it in the active project's folder.
+- **`/reload-plugins` in the chat.** Claude chats now offer `/reload-plugins`: it reloads the
+  plugins of the running conversation and refreshes its commands, subagents and MCP servers,
+  without restarting the chat.
+
 ### Changed
 
+- **VS Code icon in the chat.** The chat header and the chat tools panel show the VS Code icon on
+  their Open in VS Code buttons instead of a generic code icon.
+- **Voice is now a separate download, used only by voice plugins.** Speech recognition, text to
+  speech and model downloads moved out of Alethe into a separate voice engine
+  ([`Kc1t/alethe-voice-engine`](https://github.com/Kc1t/alethe-voice-engine)). Alethe downloads it
+  the first time a voice plugin needs it, checks its signature, and shows a notice while it does.
+  The engine runs only while voice is in use and closes after 10 idle minutes, so Alethe is about
+  29 MB smaller and uses about 20 MB less memory when nobody speaks. The microphone button in the
+  chat composer shows only when a voice plugin is enabled.
 - **Links in chat.** Links in chat replies now stand out in the theme's accent color with a hover
   highlight and an arrow on web links. Clicking one opens the same actions menu as terminal links
   (open in grid, open in app, open in browser, copy); Ctrl+click opens it straight in the browser.
+- **The bundled alethe skill is now version 24.** Installing it from MCP & Skills gives the current
+  skill: Antigravity quota readings, consent before costly orchestrations, native OpenCode and
+  Copilot workers, and checks that keep workers inside their worktree.
+- **The playbooks editor keeps what the newer skill writes.** OpenCode and Copilot are built-in
+  providers, the provider panel shows an adapter's prompt flag and denied arguments and each
+  model's cost and efforts, effort pickers offer only the efforts the chosen model accepts, and
+  saving keeps settings the editor does not show, such as the skill's `passive` block.
+
+### Fixed
+
+- Orchestrator shells in a project inside WSL (`\\wsl.localhost\...`) now run their command, for
+  example `npm run dev`, in the distro. Before, they opened an idle shell prompt while the board
+  showed them as running.
+- A profile deletion that fails (for example on Windows, while a file in the profile's folder is
+  still open) now leaves the profile as it was. Before, it signed the profile out of GitHub sync,
+  Cloud sync, Spotify and the voice providers but kept it in the list.
+- Restarting a Claude terminal that was stopped before its first message no longer fails with
+  "No conversation found with session ID"; it opens again as an empty conversation.
+- Switching workspace tabs no longer sends a chat back to its first message; it stays at the end,
+  or where you were reading.
+- The notice shown when Ctrl+C force-stops a terminal now appears below the program's last screen
+  instead of on top of it.
+- PTY sessions now report an error when a requested project folder is unavailable instead of
+  starting in the user's home directory.
+- **The blocks palette no longer covers the YAML file.** With `alethe-playbooks.yaml` open in the
+  playbooks editor, the palette now ends above the drawer instead of hiding the left part of the
+  file text.
 
 ## [1.7.9] — 2026-12-13
 

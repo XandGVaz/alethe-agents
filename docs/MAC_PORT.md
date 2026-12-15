@@ -36,8 +36,35 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `ui` · feat(chat): run !commands from the composer and open a quick shell
+  - Files: `src/stores/chatStore.shell.ts`, `src/lib/chat/chatShell.ts`, `src-tauri/src/chat/shell/mod.rs`, `src/lib/sessions/quickSessions.ts`
+  - Contract: chat user messages gain an optional `shell` field (`status`, `exitCode`, `output`, `truncated`, `durationMs`, `error`); chats are not synced, so only the local chat store reads it.
+  - Mac port: `!command` runs once in the chat's folder with the user's shell (2 minute limit, last 64 KB of output, colors stripped), shows as a shell card, and its output is prepended to the next prompt. Also: a quick shell button, `/shell` and Ctrl+Shift+` open a plain shell pane in the chat's folder, and the Open in VS Code buttons use the VS Code icon.
+- `pending` · `backend` · fix(profiles): delete a profile's credentials only after the profile is gone
+  - Files: `src-tauri/src/projects/profiles/mod.rs`, `src-tauri/src/projects/profiles/deletion.rs`
+  - Mac port: move the profile folder aside and update the index first; delete the keychain secrets and the moved folder only after that succeeds, so a failed deletion keeps the profile signed in.
+- `skip` (the Mac app has its own native voice; the engine and its download are Tauri side only) · `backend` · feat(voice): move the voice engine out of the core into a separate download
+  - Files: `src-tauri/src/voice_engine/mod.rs`, `src-tauri/src/voice_engine/install.rs`, `src/components/ChatView/DictationButton.tsx`
+- `pending` · `ui` · feat(chat): reload Claude plugins from the chat with /reload-plugins
+  - Files: `src/lib/chat/reloadPlugins.ts`, `src/components/ChatView/reloadPluginsCommand.ts`
+- `skip` (web view DOM order; SwiftUI keeps its own scroll state) · `ui` · fix(workspace): keep the chat scroll position when switching tabs
+  - Files: `src/components/WorkspaceView/workspaceSurface.ts`
+- `pending` · `ui` · fix(terminals): restart a Claude terminal that never saved its conversation
+  - Files: `src/lib/agents/agentRelaunch.ts`, `src/components/XTermView/terminalKeyHandler.ts`
+- `pending` · `backend` · fix(pty): reject an unusable requested working directory
+  - Files: `src-tauri/src/pty/cwd/mod.rs`, `src-tauri/src/system/wsl/path_dir.rs`, `src/components/XTermView/launchFailure.ts`, `TerminalRegistry.swift`
+  - Mac port: validate the requested CWD before ending the existing session or clearing its scrollback, so a failed restart preserves the current session.
+- `pending` · `backend` · fix(router9): start 9router without its interactive menu and bind it to loopback
+  - Files: `src-tauri/src/integrations/router9.rs`
+  - Behavior: `router9_start` passes `--tray --no-browser --skip-update --host 127.0.0.1 --port <port>` for both the managed and the external install, so the CLI skips its "Choose Interface" menu (which exits on the null stdin) and the server listens on loopback at the chosen port.
 - `pending` · `ui` · feat(chat): open chat links through the link actions menu
   - Files: `src/components/ChatView/ChatLink.tsx`, `src/components/ui/LinkMenu/index.tsx`
+- `skip` (web view playbooks editor; the Mac app has none) · `ui` · fix(playbooks): keep the blocks palette above the YAML drawer
+  - Files: `src/components/modals/preferences/playbooks/Palette.tsx`, `src/components/modals/preferences/playbooks/NodeCanvas.tsx`
+- `skip` (web view playbooks editor; the Mac app has none) · `ui` · feat(playbooks): keep and show the newer skill fields in the visual editor
+  - Files: `src/lib/playbooks/state.ts`, `src/lib/playbooks/validate.ts`, `src/components/modals/preferences/playbooks/GlobalEditors.tsx`
+- `pending` · `contract` · feat(skills): sync the bundled alethe skill to version 24
+  - Files: `src-tauri/src/plugins/skills/bundled.rs`, `src-tauri/assets/skills/alethe/`, `src-tauri/assets/skills/sources.json`
 - `skip` (repository metadata and README links; nothing changes in the app) · `ui` · `d1320e38` Add CITATION.cff and video/author links to README (#415)
   - Files: `CITATION.cff`, `README.md`, `README.pt-BR.md`
 - `pending` · `backend` · `f5b8a0f2` perf(pty): cap each terminal's unread output queue at 2 MB
@@ -659,6 +686,11 @@ Mac synced through: `v1.7.0` (`80e44a3`)
   - Files: `src-tauri/src/app_exit.rs`, `src-tauri/src/release_install.rs`, `src/lib/updater.ts`
 - `pending` · `ui` · fix(chat): follow the reply as it streams and float jump-to-latest on the right
   - Files: `src/components/ChatView/useStickToBottom.ts`, `src/components/ChatView/ChatThread.tsx`
+- `pending` · `contract` · fix(ai-memory): start the Codex bridge with --no-session-id
+  - Files: `src-tauri/src/agents/ai_memory/mcp.rs`
+  - Contract: on ai-memory 3.x, the `[mcp_servers.ai-memory]` args written to `<repo>/.codex/config.toml`
+    include `--no-session-id` after `mcp-bridge`, as OpenCode's already do. Without it the bridge exits
+    before answering `initialize`, because Codex sets no `CLAUDE_CODE_SESSION_ID`.
 
 ## Since 1.7.0
 
