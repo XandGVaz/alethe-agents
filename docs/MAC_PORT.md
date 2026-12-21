@@ -36,6 +36,9 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `backend` · fix: write the opencode bridge plugin in the opencode 2.x format
+  - Files: `src-tauri/src/agents/opencode_bridge.rs`
+  - Mac port: if the Mac app writes `~/.config/opencode/plugin/alethe-bridge.js`, write it as `export default { id: "alethe-bridge", setup }`; `setup` reports `working` from `ctx.tool.hook("execute.before")` and `idle` on `session.execution.succeeded|failed|interrupted` from `ctx.event.subscribe`. opencode 2.x refuses the old named-export format.
 - `pending` · `ui` · feat: show OpenCode Go usage limits
   - Files: `src-tauri/src/usage/opencode.rs`, `src/components/HomeView/ProviderUsageCards.tsx`, `src/lib/usage/usageProviders.ts`
   - Contract: preferences gain `usageAccess.opencode`, `usageShowOpenCode` and `topbarShowOpenCodeUsage` (synced in the settings scope); a profile saved before them keeps OpenCode usage off.
