@@ -239,7 +239,11 @@ export const en = {
   'backup.skipped': 'Files in use that were left out ({count}): {files}.',
   'backup.embeddedImages': 'Linked images saved inside the backup: {count}.',
   'backup.linksKept': 'Linked images that could not be downloaded and stay as links: {count}.',
+  'backup.agentSessions':
+    'Agent conversations inside the backup: {count}. They can hold file contents, command output and pasted keys, so share this file with care.',
   'menu.backupFilter': 'Alethe backup',
+  'menu.confirmIncludeAgentSessions':
+    'Also include the Claude Code and Codex conversations your tabs resume from? They let the tabs pick up their chats on another computer, but they can hold file contents, command output and pasted keys or tokens. OK includes them; Cancel exports without them.',
   'menu.confirmReset':
     'Erase ALL app state (projects, scrollback, settings)? This cannot be undone.',
   'menu.confirmFactoryReset':
@@ -2259,6 +2263,8 @@ export const en = {
   'mod.noSessionsMatchFilter': 'No session matches this filter.',
   'mod.sessionFallback': 'Session {id}',
   'mod.msgsCount': '{count} msgs',
+  'mod.tabSessionCurrent': 'This terminal',
+  'mod.tabSessionPrevious': 'Earlier in this terminal',
   'mod.resumeHereTooltip': 'Kills the current PTY and respawns this session in this pane',
   'mod.resumeHere': 'Resume here',
   'ui.titlebar.menu': 'Menu',
@@ -2272,6 +2278,7 @@ export const en = {
   'ui.titlebar.removeFromTopbar': 'Remove from topbar',
   'ui.titlebar.removeNameFromTopbar': 'Remove {name} from topbar',
   'ui.titlebar.pinTab': 'Pin tab',
+  'ui.titlebar.renameTab': 'Rename tab',
   'ui.titlebar.unpinTab': 'Unpin tab',
   'ui.titlebar.pinnedTab': 'Pinned',
   'ui.titlebar.openMemoryAnalytics': 'Open memory analytics',
@@ -2607,6 +2614,9 @@ export const en = {
   'ui.sidebar.confirmDeleteGroupCascade':
     'Delete group "{name}" and the {count} project(s) inside? This can\'t be undone.',
   'ui.sidebar.rename': 'Rename',
+  'ui.sidebar.openPickedTogether': 'Open {count} chats together in a new tab',
+  'ui.sidebar.addPickedToCurrent': 'Add {count} chats to the current view',
+  'ui.sidebar.clearPicked': 'Clear selection',
   'ui.sidebar.hideFromSplit': 'Close split and stop PTY',
   'ui.sidebar.showInSplit': 'Show in split',
   'ui.sidebar.minimizeTerminal': 'Minimize (keep running in the background)',
@@ -3062,6 +3072,8 @@ export const en = {
   'update.installing': 'Downloading… {percent}%',
   'update.later': 'Later',
   'update.error': 'Update failed: {error}',
+  'update.copyNotReplaced':
+    'the new version was installed, but the copy of Alethe you have open ({path}) could not be replaced. Open Alethe from /usr/bin/alethe to use it.',
   'update.checkFailedTitle': 'Could not check for updates',
   'update.checkFailedBody':
     'Alethe could not reach the update service. Check your connection and try again.',
