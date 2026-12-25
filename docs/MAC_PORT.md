@@ -36,6 +36,9 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `backend` · fix: find OpenCode in its installer folder
+  - Files: `src-tauri/src/agents/cli_resolver/search_dirs.rs`
+  - Mac port: when looking for the `opencode` CLI, also search `~/.opencode/bin`, where its official installer puts it; an app opened from Finder does not get the PATH set in the shell's rc file.
 - `pending` · `backend` · fix(router9): show a 9router started outside Alethe as running
   - Files: `src-tauri/src/integrations/router9.rs`, `src/lib/router9.ts`, `src/components/Router9/Router9Settings.tsx`
   - Contract: `router9_status` adds `externalRunning`, true when the app's own child is not running

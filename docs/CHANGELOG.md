@@ -148,6 +148,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Fixed
 
+- **OpenCode is found when installed with its official installer.** On Linux and macOS, Alethe now
+  looks in `~/.opencode/bin`, so OpenCode Go usage shows up even when the app is opened from the
+  desktop menu, which does not load your shell's PATH.
 - **9router started outside Alethe.** A 9router launched from a terminal, the tray or a login item
   now shows as running in the title bar, Preferences and New Terminal, instead of off with a
   port-in-use warning. Alethe routes through it but leaves stopping it to whatever started it.
