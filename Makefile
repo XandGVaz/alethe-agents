@@ -1,7 +1,7 @@
 # Linux (Debian/Ubuntu) shortcuts to run, build and install Alethe from this checkout.
 
 .DEFAULT_GOAL := help
-.PHONY: help dev deps build install reinstall uninstall
+.PHONY: help dev deps build install reinstall uninstall clean
 
 export PATH := $(HOME)/.cargo/bin:$(PATH)
 
@@ -37,6 +37,12 @@ reinstall: ## Build the current branch and install it
 
 uninstall: ## Remove the installed Alethe (keeps your data)
 	sudo apt remove alethe
+
+clean: ## Delete the Rust build files, keeping the .deb packages
+	@if [ -d src-tauri/target ]; then find src-tauri/target -depth \( -type f -o -type l \) ! -path '*/release/bundle/deb/*.deb' -delete; fi
+	@if [ -d src-tauri/target ]; then find src-tauri/target -depth -type d -empty -delete; fi
+	rm -rf src-tauri/target-e2e
+	@echo "Build files deleted. The next build compiles everything again."
 
 # Runs npm ci only when the lockfile is newer than the installed packages.
 node_modules/.package-lock.json: package-lock.json
