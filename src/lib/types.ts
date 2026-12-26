@@ -151,6 +151,8 @@ export type VoiceProviderFlags = Partial<
   Record<CloudVoiceProviderId, { configured: boolean; invalid: boolean }>
 >
 
+export type OrchestrationChoice = 'off' | 'minimal' | 'board'
+
 export type Preferences = {
   voiceProviders: VoiceProviderFlags
   language: Locale
@@ -191,6 +193,8 @@ export type Preferences = {
   sidebarLayout: 'minimal' | 'sessions'
   defaultRuntimeProfile: AgentRuntimeProfile
   lastSessionMode: 'chat' | 'terminal'
+  /** Last orchestration choice in the new-session dialog: none, inline in the session, or a board. */
+  lastOrchestration: OrchestrationChoice
   /**
    * Permission mode of the experimental Agent Canvas and Agent Sandbox workers. A per-machine
    * choice: it is deliberately left out of cloud sync.
@@ -258,6 +262,8 @@ export type Preferences = {
   workersOnScreen: boolean
   // Gives the focused pane more room in the grid when five or more panes are on screen.
   expandFocusedPane: boolean
+  /** Suspends Claude Code and Codex tabs quiet this long and not on screen; 0 is off. */
+  idleAgentSuspendMinutes: number
   /** Playwright MCP: attach to the shared/pane browser, or launch its own. */
   playwrightBrowserMode: 'shared' | 'dedicated'
   /** Only used when playwrightBrowserMode is 'dedicated'. */
@@ -417,6 +423,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   sidebarLayout: 'sessions',
   defaultRuntimeProfile: 'lean',
   lastSessionMode: 'terminal',
+  lastOrchestration: 'off',
   experimentalAgentPermissionMode: 'ask',
   handoffScope: 'full',
   lastTerminalCreation: null,
@@ -480,9 +487,12 @@ export const DEFAULT_PREFERENCES: Preferences = {
       conserveProvider: null,
       preferredProvider: null,
     },
+    plannerInstructions: '',
+    start: 'ask',
   },
   workersOnScreen: false,
   expandFocusedPane: false,
+  idleAgentSuspendMinutes: 0,
   playwrightBrowserMode: 'shared',
   playwrightDedicatedHeadless: false,
   todoStoragePath: '',

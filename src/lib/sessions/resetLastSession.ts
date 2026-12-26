@@ -3,6 +3,7 @@ import { useTerminalsStore } from '../../stores/terminalsStore'
 import { paneLaunchEnv } from '../agents/agentRuntimeAdapter'
 import { opencodeBridgeEnv } from '../agents/opencodeBridgeEnv'
 import { claudeLaunchExtras, graphifyRepoOf, recordClaudeLaunch } from '../mcp/claudeMcpConfigs'
+import { wslTargetFor } from '../platform/wsl'
 import {
   getPtyCwd,
   restartPty,
@@ -196,7 +197,11 @@ export async function resetLastSession(): Promise<ResetLastSessionResult> {
           : undefined
       const extraArgs = [
         ...buildResumeArgs(target.agent, target.extraArgs, sessionId),
-        ...claudeLaunchFlags(claudeExtras?.mcpConfigPaths, claudeExtras?.hooksSettingsPath),
+        ...claudeLaunchFlags(
+          claudeExtras?.mcpConfigPaths,
+          claudeExtras?.hooksSettingsPath,
+          claudeExtras?.commandDir,
+        ),
       ]
 
       useTerminalsStore.getState().beginRestart(target.ptyId)
@@ -208,7 +213,10 @@ export async function resetLastSession(): Promise<ResetLastSessionResult> {
         cwd: cwd || undefined,
         extraArgs,
         env: paneLaunchEnv(target.agent, useProjectsStore.getState().preferences.claudeFullscreen, {
-          ...(await opencodeBridgeEnv(target.agent)),
+          ...(await opencodeBridgeEnv(
+            target.agent,
+            wslTargetFor(cwd, useProjectsStore.getState().preferences.enabledFeatures.wsl) !== null,
+          )),
           ALETHE_PLANNER: target.ptyId,
         }),
       })

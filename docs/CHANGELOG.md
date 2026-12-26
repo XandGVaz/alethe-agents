@@ -12,6 +12,26 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Added
 
+- **OpenCode and Antigravity as workers.** Orchestration can now hand work to OpenCode and
+  Antigravity (`agy`) next to Codex and Claude, when their CLIs are installed. They can be corrected
+  while they work, take more work on the same session, and show their commands, files, tokens and
+  report on the board. Roles in Preferences ▸ Orchestration can run on them too. Read-only and
+  ask-for-approval stay exclusive to Codex, which is the only one with a sandbox.
+- **The agent asks before orchestrating.** When a task could be split between agents, Claude and
+  Codex now offer it once, with who would take each part, instead of waiting for you to ask or
+  starting on their own. Preferences ▸ Orchestration ▸ Before using workers changes it to start
+  without asking, or only when you ask.
+- **`/orchestrate`.** Claude terminals opened with orchestration on have an `/orchestrate` command
+  that splits a task between the agents you name, or the ones available, and brings back one
+  result. In chats it works with both Claude and Codex.
+- **Orchestrate in New session.** The dialog has an Orchestrate switch for terminals and chats, with
+  two styles: Minimal keeps the workers inside the session, Board puts the canvas next to it. It
+  replaces the Orchestration option of Open as and remembers your last choice.
+- **Resume agents after a crash.** When Alethe closes unexpectedly (a crash, a power cut, a forced
+  shutdown) while agents are working, the next launch opens a list of the interrupted agents with
+  their project and folder, and the message they will get. Resume sends it to each one in turn,
+  showing whether each agent was notified or failed, and ends with a summary. Idle agents are left
+  alone, and nothing is sent until you choose Resume.
 - **Rename a top-bar tab.** Double-click a tab, or choose Rename tab in its menu, to give it your
   own name, such as a tab that brings together chats from two projects. The name stays when chats
   are added to the tab; clear it to go back to the automatic name.
@@ -31,38 +51,88 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
   reading needs an OpenCode account sign-in (`opencode auth login`, provider OpenCode, method
   OpenCode account); the Go API key alone gives no limits, and the card says so. Like every usage
   reading it is off until you turn it on, also for profiles saved before it existed.
+- **Send a queued chat message now.** Each message queued while the agent works has a **Send now**
+  button. The agent reads it right away instead of only when the reply ends: in Claude chats it
+  stops writing to read it and then carries on with the task, and a command that is running moves to
+  the background. A web search in progress finishes first. Slash commands and `!` commands still
+  wait for the reply to end.
 - **Message outline in chat.** A long chat shows one short line per message you sent along its right
   edge, with the one you are reading drawn longer. Hovering shows the messages, and clicking one
   scrolls straight to it. It hides in narrow panes.
-- **Shell commands in the chat with `!`.** In a chat, a message that starts with `!` (such as
-  `!git status`) runs as a terminal command in the chat's folder instead of going to the agent,
-  with the same shell a new terminal would start. The thread shows the command, how it ended and
-  what it printed (the last 64 KB, without colors), and the agent gets that output with your next
-  message, so you can ask about it. A command stops after 2 minutes, and Stop ends it earlier;
-  messages sent while it runs wait for it. The composer turns into shell mode as soon as you
-  type `!`.
-- **Quick shell.** A shell button in the chat header, `/shell` and Ctrl+Shift+` (the key left of
-  1) open a plain shell in a new pane of the project, in the chat's folder. Outside the chat view
-  the shortcut opens it in the active project's folder.
+- **Reorder top bar tabs.** Drag a tab in the top bar to a new place, like browser tabs: the
+  others slide aside and the tab settles where it is dropped. Ctrl+Shift+Left/Right and the tab's
+  context menu (Move left / Move right) do the same from the keyboard. Pinned tabs stay before the
+  others. Opening a project that is already in the bar keeps its place instead of moving it last,
+  and a full bar still makes room by closing the tab you used least recently.
 - **Terminal chat history.** Each agent tab remembers the chats it held before the current one.
   Recent chats lists this terminal's current chat first, then its earlier ones, each tagged, and
   shows the full date and time on hover.
-
-- **`/reload-plugins` in the chat.** Claude chats now offer `/reload-plugins`: it reloads the
-  plugins of the running conversation and refreshes its commands, subagents and MCP servers,
-  without restarting the chat.
+- **Suspend idle agents (opt-in).** Preferences › Terminal › Memory monitoring can end Claude Code
+  and Codex tabs that printed nothing for a set time (15 minutes by default) and are not on screen,
+  freeing the 300–600 MB each one holds. Suspending ends the agent's whole process tree, so dev
+  servers or background shells it started stop too. The pane says it was suspended to free memory,
+  and Resume picks up the same conversation; switching back to its project or tab leaves it
+  suspended until you press Resume. Shells, working agents, agents waiting on a permission prompt
+  and planners with running or blocked workers are never touched; when memory runs low, the
+  5-minute limit applies. Off unless you turn it on.
 - **Larger Settings on big screens.** Settings opens large when it starts on Playbooks, and on
   screens wider than 1440px or taller than 900px a button next to Close maximizes or restores any
   page. Your choice is kept across pages and the next time Settings opens.
+- **Agents for each situation.** Orchestration ▸ Agents lists the kinds of agent the planner can call
+  (General, Backend, Frontend, Review and Research, plus your own), each with a name, a one-line
+  "when to use" and its instructions. The planner now reads the "when to use" line of every agent
+  to pick one when it delegates, and the worker gets that agent's instructions with General's. A
+  Planner entry at the top holds your own instructions for every planner (how to split work, when
+  to delegate), added after Alethe's. Which AI and model run a task stays the planner's call;
+  pinning them is optional, under Routing ▸ Execution profiles.
 
 ### Changed
 
+- **The bundled alethe skill is now version 24.** Installing it from MCP & Skills gives the current
+  skill: Antigravity quota readings, consent before costly orchestrations, native OpenCode and
+  Copilot workers, and checks that keep workers inside their worktree.
+- **The playbooks editor keeps what the newer skill writes.** OpenCode and Copilot are built-in
+  providers, the provider panel shows an adapter's prompt flag and denied arguments and each
+  model's cost and efforts, effort pickers offer only the efforts the chosen model accepts, and
+  saving keeps settings the editor does not show, such as the skill's `passive` block.
+- **Orchestration settings, reorganized.** Every orchestration setting now lives on the
+  Orchestration page, split into tabs: Strategies, Agents, Limits, Routing and Shortcuts. Agents
+  replaces the former Roles and Rules sections, and each agent opens in place in one list. Strategies
+  and routing presets are one plain list each, with an icon, a one-line summary and a check on the
+  one in use. Roles, now called execution profiles, moved under Routing. A separate Preview tab at
+  the end shows, read-only, how a task runs with the current settings: the strategy diagram, the
+  agents the planner can call, the playbooks in the order the planner picks them (with the situation
+  each fits and the strategies its waves of workers run with, one click away in the Playbooks editor)
+  and the limits in use, each linked to where it is set. The Strategies tab says how the two fit:
+  a playbook runs each wave of workers with one of the strategies. The quota
+  threshold and what to do when every provider is low moved next to the worker limits. Shortcuts
+  moved here from the former Multi-Agent page, now called Telemetry. Searching a setting opens its
+  tab. Playbooks is described as the advanced, step-by-step view and its buttons got icons.
+- **Quieter top bar buttons.** Home and the buttons that open and close the sidebars no longer
+  stay highlighted while they are on; they only light up on hover.
+- **A roomier top bar.** The notifications bell, the What's new button, the back and forward
+  arrows and the divider next to the sidebar toggle are gone from the top bar. Past notifications
+  stay on Home, and Alt+Left and Alt+Right still move back and forward through the workspace tabs.
+- **Agent squares behind Home.** The ASCII drawing behind the top of Home is replaced by the grid
+  of squares from the website: squares with agent logos come and go on both sides of the greeting,
+  and the squares under the mouse light up and fade, softer behind the text. With reduced motion
+  the squares stay still and only light up under the mouse.
+- **What's new on Home.** Home has a What's new section with the first notes of the latest release
+  and a link to every release. Preferences ▸ About still opens the full list.
 - **About shows the app icon.** Preferences ▸ About now shows the app icon picked in Appearance
   next to the version, instead of the old white knight mark, which is gone from the app.
 - **Home moved to the top bar.** The Home button now sits in the top bar next to the sidebar toggle,
   so it is reachable with the sidebar closed, and the sidebar keeps only project and tool tabs.
 - **Source Control on by default.** Source Control is turned on and placed in the left sidebar for
   everyone once; turning it off or moving it afterwards sticks.
+- **Plugins settings and sidebar, like the macOS app.** Preferences ▸ Plugins now follows the macOS layout:
+  installed plugins as cards with their source, an on/off switch and a "What it can do" list;
+  the marketplace; the plugin catalogue back on the page, with search, an Installed switch and
+  All filters, where a plugin's name opens it in the marketplace; and installing from a folder,
+  with the folder path next to Rescan and Open folder. The Plugins sidebar follows the macOS panel
+  too: its tabs are Installed and Marketplace, clicking a plugin opens it in the marketplace, and
+  the Marketplace tab ends with a button to the full marketplace and offers Try again when the
+  catalogue cannot be read.
 - **Plugins panel, redesigned.** The Plugins sidebar now matches the macOS app: one row with search,
   a status filter menu and refresh, Installed and Explore tabs, and compact rows with the version,
   an update tag and a switch to turn each installed plugin on or off. Clicking a plugin still opens
@@ -75,6 +145,102 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
   (Claude or Codex), model and effort you pick next to it. Repositories inside subfolders are found
   on their own, with each one's change count in the repository picker. The commit graph starts
   collapsed and stops at 500 commits.
+
+### Fixed
+
+- **OpenCode is found when installed with its official installer.** On Linux and macOS, Alethe now
+  looks in `~/.opencode/bin`, so OpenCode Go usage shows up even when the app is opened from the
+  desktop menu, which does not load your shell's PATH.
+- **9router started outside Alethe.** A 9router launched from a terminal, the tray or a login item
+  now shows as running in the title bar, Preferences and New Terminal, instead of off with a
+  port-in-use warning. Alethe routes through it but leaves stopping it to whatever started it.
+- **Claude in WSL runs the capture hooks.** Windows paths in the capture hook commands now use
+  their `/mnt/<drive>/...` paths so the distro can execute them.
+- **The blocks palette no longer covers the YAML file.** With `alethe-playbooks.yaml` open in the
+  playbooks editor, the palette now ends above the drawer instead of hiding the left part of the
+  file text.
+- **New models show up in the chat without a restart.** The chat's model menu asks Claude and
+  Codex for their models again when it opens and the list is more than ten minutes old, so a model
+  released while Alethe is open appears there. A new chat that was on the newest Opus moves to the
+  new one; a model you picked stays. A failed refresh keeps the last list.
+- **Real models in the project's merge agent picker.** Edit project ▸ Agent settings now lists the
+  Claude models your account can use and the models your installed Codex offers, instead of a
+  fixed list of retired Claude 3 and GPT-4o models that no longer worked.
+- **A cancelled worker stops for good.** A worker cancelled while its agent was still starting could
+  keep running and changing files. More work sent right after a cancel no longer fails either.
+- **Create more keeps your choices.** With Create more on, the New session dialog no longer goes
+  back to its defaults, and turns Create more off, after the first session.
+- **Clickable agent links.** Links that agents print as terminal hyperlinks (OSC 8, shown with a
+  dashed underline, as Claude Code now does) open the link actions menu again; clicking them used
+  to do nothing.
+- **WSL tab no longer asks to install WSL.** Opening a WSL session reported "not installed" even
+  with WSL present, because the launcher lookup searched for `wsl.exe.exe`. It now finds `wsl.exe`
+  as written.
+- **OpenCode terminals report working and idle again.** Alethe passes OpenCode terminals the
+  address of its local listener and the token it requires, and the bridge plugin sends that
+  token, so the activity tracker sees OpenCode sessions without polling. Terminals opened before
+  the update need a restart.
+- **OpenCode bridge plugin updated to the OpenCode 2.x format.** The plugin Alethe generates for
+  OpenCode now uses the OpenCode 2.x plugin format, so OpenCode no longer reports "1 plugin failed"
+  when it starts. With OpenCode 1.x installed, Alethe keeps writing the 1.x format, now with the
+  bridge token. The plugin reports working and idle only when `ALETHE_BRIDGE_ENDPOINT` is set.
+- **Voice plugin 0.1.1 in the catalogue.** Installing Voice 0.1.0 blacked out the window, because its
+  manifest had no `spec`. The catalogue now offers 0.1.1, which has one and also works on the
+  versions of Alethe already installed.
+- **Opening Source Control no longer opens terminals.** Clicking a sidebar panel such as Source
+  Control stays on the current screen instead of switching to the workspace, which reopened the
+  project's terminals.
+- Updating on Linux now also replaces the copy of Alethe you have open when it runs from outside
+  `/usr/bin` (for example from `~/.local`). Before, the deb or rpm update was installed but Alethe
+  closed and reopened in the old version. If that copy cannot be replaced, the update says so.
+- **A tab no longer loses its chat when another tab holds the same one.** Opening a chat from
+  another tab with `/resume` left both tabs on it; on the next start one of them opened an empty chat.
+  That tab now reopens the chat it had before.
+- **An existing empty graph no longer reports a false timeout.** Generating the Graphify
+  knowledge graph for a repository whose graph file already exists but has zero nodes now shows
+  that graph immediately, instead of polling for a minute and failing with a generation timeout
+  ([#180](https://github.com/Kc1t/alethe-agents/issues/180)).
+- **Typing no longer lags in Linux terminals.** Linux terminals stay on the DOM renderer:
+  WebKitGTK runs without the DMABUF renderer, so each WebGL frame was read back through the CPU.
+- **Settings spacing.** About & updates lost its cards, gaps and row layout, so buttons touched each
+  other and text sat against the borders. The layout is back there and in the other pages that share
+  it (Plugins, AI Memory, Multi-Agent & Telemetry, Tutorials and custom agents), and the clean style
+  no longer halves the space around sections.
+
+## [1.7.11] — 2026-12-24
+
+### Fixed
+
+- **"Are you sure?" questions show up again.** In the installed app the question never appeared and
+  the action went ahead: deleting files, projects and terminals, discarding Git changes, merging
+  pull requests, importing a backup, erasing all data and others. Now nothing happens until you
+  confirm, and Cancel, or a question that could not be shown, leaves everything as it was.
+- **A broken plugin no longer blacks out the app.** A plugin that crashes while it draws shows its
+  error in its own place, and one you installed is turned off with a notice, while the rest of the
+  app keeps working. You can turn it on again in Plugins.
+- **Blank window from a plugin manifest.** A local plugin whose manifest has no `spec` no longer
+  breaks the Plugins panel and leaves the whole window black.
+
+## [1.7.10] — 2026-12-17
+
+### Added
+
+- **Shell commands in the chat with `!`.** In a chat, a message that starts with `!` (such as
+  `!git status`) runs as a terminal command in the chat's folder instead of going to the agent,
+  with the same shell a new terminal would start. The thread shows the command, how it ended and
+  what it printed (the last 64 KB, without colors), and the agent gets that output with your next
+  message, so you can ask about it. A command stops after 2 minutes, and Stop ends it earlier;
+  messages sent while it runs wait for it. The composer turns into shell mode as soon as you
+  type `!`.
+- **Quick shell.** A shell button in the chat header, `/shell` and Ctrl+Shift+` (the key left of
+  1) open a plain shell in a new pane of the project, in the chat's folder. Outside the chat view
+  the shortcut opens it in the active project's folder.
+- **`/reload-plugins` in the chat.** Claude chats now offer `/reload-plugins`: it reloads the
+  plugins of the running conversation and refreshes its commands, subagents and MCP servers,
+  without restarting the chat.
+
+### Changed
+
 - **VS Code icon in the chat.** The chat header and the chat tools panel show the VS Code icon on
   their Open in VS Code buttons instead of a generic code icon.
 - **Voice is now a separate download, used only by voice plugins.** Speech recognition, text to
@@ -87,13 +253,6 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 - **Links in chat.** Links in chat replies now stand out in the theme's accent color with a hover
   highlight and an arrow on web links. Clicking one opens the same actions menu as terminal links
   (open in grid, open in app, open in browser, copy); Ctrl+click opens it straight in the browser.
-- **The bundled alethe skill is now version 24.** Installing it from MCP & Skills gives the current
-  skill: Antigravity quota readings, consent before costly orchestrations, native OpenCode and
-  Copilot workers, and checks that keep workers inside their worktree.
-- **The playbooks editor keeps what the newer skill writes.** OpenCode and Copilot are built-in
-  providers, the provider panel shows an adapter's prompt flag and denied arguments and each
-  model's cost and efforts, effort pickers offer only the efforts the chosen model accepts, and
-  saving keeps settings the editor does not show, such as the skill's `passive` block.
 - **Orchestration card in chat.** Every worker shows its agent's logo and model (with effort), in
   the list and in the diagram, and the header stacks the logos of the agents taking part. Clicking a
   worker opens a short summary right in the chat: model, time, tokens and cost, what it is doing now,
@@ -123,18 +282,6 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Fixed
 
-- **OpenCode terminals report working and idle again.** Alethe passes OpenCode terminals the
-  address of its local listener and the token it requires, and the bridge plugin sends that
-  token, so the activity tracker sees OpenCode sessions without polling. Terminals opened before
-  the update need a restart.
-- **OpenCode bridge plugin updated to the OpenCode 2.x format.** The plugin Alethe generates for
-  OpenCode now uses the OpenCode 2.x plugin format, so OpenCode no longer reports "1 plugin failed"
-  when it starts. The plugin reports working and idle only when `ALETHE_BRIDGE_ENDPOINT` is set.
-- **Blank window from a plugin manifest.** A local plugin whose manifest has no `spec` no longer
-  breaks the Plugins panel and leaves the whole window black.
-- **Opening Source Control no longer opens terminals.** Clicking a sidebar panel such as Source
-  Control stays on the current screen instead of switching to the workspace, which reopened the
-  project's terminals.
 - **Queued chat messages survive a restart.** Messages waiting in a chat's queue are saved right
   away and come back after Alethe closes or crashes. A queue left from an interrupted turn shows a
   **Send now** button, and a new message sent while a queue waits goes after it instead of jumping
@@ -142,9 +289,6 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 - **Effort picker in chat.** The effort picker no longer disappears from the chat composer while
   Claude's model list reloads, after it fails to load, or when the model carries a context suffix
   such as `[1m]`.
-- Updating on Linux now also replaces the copy of Alethe you have open when it runs from outside
-  `/usr/bin` (for example from `~/.local`). Before, the deb or rpm update was installed but Alethe
-  closed and reopened in the old version. If that copy cannot be replaced, the update says so.
 - Copying a terminal selection on Linux (right-click or Ctrl+C) no longer freezes the window when
   the clipboard tool (`wl-copy`, `xclip`) hangs. Copying runs in the background and every clipboard
   tool gives up after 3 seconds, falling back to the web view's clipboard.
@@ -157,9 +301,6 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 - A profile deletion that fails (for example on Windows, while a file in the profile's folder is
   still open) now leaves the profile as it was. Before, it signed the profile out of GitHub sync,
   Cloud sync, Spotify and the voice providers but kept it in the list.
-- **A tab no longer loses its chat when another tab holds the same one.** Opening a chat from
-  another tab with `/resume` left both tabs on it; on the next start one of them opened an empty chat.
-  That tab now reopens the chat it had before.
 - Restarting a Claude terminal that was stopped before its first message no longer fails with
   "No conversation found with session ID"; it opens again as an empty conversation.
 - Switching workspace tabs no longer sends a chat back to its first message; it stays at the end,
@@ -168,15 +309,6 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
   instead of on top of it.
 - PTY sessions now report an error when a requested project folder is unavailable instead of
   starting in the user's home directory.
-- **An existing empty graph no longer reports a false timeout.** Generating the Graphify
-  knowledge graph for a repository whose graph file already exists but has zero nodes now shows
-  that graph immediately, instead of polling for a minute and failing with a generation timeout
-  ([#180](https://github.com/Kc1t/alethe-agents/issues/180)).
-- **Typing no longer lags in Linux terminals.** Linux terminals stay on the DOM renderer:
-  WebKitGTK runs without the DMABUF renderer, so each WebGL frame was read back through the CPU.
-- **The blocks palette no longer covers the YAML file.** With `alethe-playbooks.yaml` open in the
-  playbooks editor, the palette now ends above the drawer instead of hiding the left part of the
-  file text.
 
 ## [1.7.9] — 2026-12-13
 
@@ -1470,9 +1602,6 @@ Blocked-agent dots now breathe by scaling and fading the dot itself instead of g
 
 ### Fixed
 
-- **Clickable agent links.** Links that agents print as terminal hyperlinks (OSC 8, shown with a
-  dashed underline, as Claude Code now does) open the link actions menu again; clicking them used
-  to do nothing.
 - **Claude planners survive the folder trust prompt.** A Claude terminal started with a goal in a
   folder Claude has not trusted yet no longer has its goal submitted into the trust prompt, which
   picked "No, exit" and closed Claude; the goal is sent once the prompt is answered.
