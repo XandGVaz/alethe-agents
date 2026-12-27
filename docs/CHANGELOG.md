@@ -92,6 +92,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
   monthly limits when its usage reading is on, instead of always showing a sample 20%, and phases can
   use conditions on the 5-hour and weekly windows. A condition on the old `credits` window no longer
   matches one of OpenCode's windows; use `opencode-month-above` instead.
+- **"No reading" instead of sample quota in the playbooks editor.** A provider whose quota Alethe
+  cannot read now shows **no reading**, and never counts as low or as having quota to spare, instead
+  of showing an example as if it were real. The example values remain in the simulated scenarios.
 - **The bundled alethe skill is now version 24.** Installing it from MCP & Skills gives the current
   skill: Antigravity quota readings, consent before costly orchestrations, native OpenCode and
   Copilot workers, and checks that keep workers inside their worktree.

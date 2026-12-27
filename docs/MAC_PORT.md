@@ -36,6 +36,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (web view playbooks editor; the Mac app has none) · `ui` · fix(playbooks): say when a provider has no quota reading
+  - Files: `src/lib/playbooks/state.usage.ts`, `src/components/modals/preferences/playbooks/UsageBar.tsx`
 - `skip` (web view playbooks editor; the Mac app has none) · `ui` · feat(playbooks): show OpenCode Go quota in the visual editor
   - Files: `src/lib/playbooks/liveUsage.ts`, `src/lib/playbooks/catalog.ts`, `src/components/modals/preferences/playbooks/PlaybooksEditor.tsx`
 - `pending` · `backend` · fix(router9): show a 9router started outside Alethe as running
