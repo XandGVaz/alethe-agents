@@ -148,6 +148,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Fixed
 
+- **Maximized Settings uses the whole window.** On every page, the content and the header buttons now
+  follow the window width when Settings is maximized, instead of stopping at 960px and leaving the
+  right side empty.
 - **9router started outside Alethe.** A 9router launched from a terminal, the tray or a login item
   now shows as running in the title bar, Preferences and New Terminal, instead of off with a
   port-in-use warning. Alethe routes through it but leaves stopping it to whatever started it.

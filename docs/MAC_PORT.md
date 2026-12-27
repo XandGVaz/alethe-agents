@@ -36,6 +36,9 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `ui` · fix(settings): fill the maximized Preferences window
+  - Files: `src/components/modals/preferences/PreferencesModal.module.css`
+  - Mac port: if the Settings window can be enlarged, let the header and page content follow its width instead of capping them at 960pt.
 - `pending` · `backend` · fix(router9): show a 9router started outside Alethe as running
   - Files: `src-tauri/src/integrations/router9.rs`, `src/lib/router9.ts`, `src/components/Router9/Router9Settings.tsx`
   - Contract: `router9_status` adds `externalRunning`, true when the app's own child is not running
