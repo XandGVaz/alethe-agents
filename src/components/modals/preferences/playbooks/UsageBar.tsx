@@ -46,6 +46,9 @@ function Range({
   onCommit: (value: number) => void
 }) {
   const [draft, setDraft] = useState(value)
+  const commit = () => {
+    if (draft !== value) onCommit(draft)
+  }
   return (
     <div className={styles.usageLine}>
       <span>{label}</span>
@@ -57,8 +60,8 @@ function Range({
         value={draft}
         aria-label={label}
         onChange={(event) => setDraft(Number(event.target.value))}
-        onPointerUp={() => onCommit(draft)}
-        onKeyUp={() => onCommit(draft)}
+        onPointerUp={commit}
+        onKeyUp={commit}
       />
       <span className={draft >= hot ? `${styles.usageValue} ${styles.hot}` : styles.usageValue}>
         {read || draft !== value ? `${draft}%` : '—'}
@@ -125,7 +128,11 @@ export function UsageBar({ onChange }: { onChange: () => void }) {
             onClick={() => setOpen(open === id ? null : id)}
           >
             <ProviderMark id={id} size={13} />
-            {known ? `${load}%` : t('playbooks.noReading')}
+            {known ? (
+              `${load}%`
+            ) : (
+              <span className={styles.noReading}>{t('playbooks.noReading')}</span>
+            )}
             {spareOf(s, id) ? (
               <span className={styles.dot} data-tone="on" />
             ) : low.includes(id) ? (

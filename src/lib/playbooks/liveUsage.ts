@@ -1,4 +1,10 @@
-import type { ClaudeUsage, CodexUsage, OpenCodeUsage } from '../tauri/usage'
+import {
+  type ClaudeUsage,
+  type CodexUsage,
+  type CodexUsageWindow,
+  hasCodexWindow,
+  type OpenCodeUsage,
+} from '../tauri/usage'
 import type { ProviderUsage, Usage } from './catalog'
 
 function hoursUntil(at: number, now: number): number | null {
@@ -16,15 +22,16 @@ export function claudeLiveUsage(usage: ClaudeUsage, now = Date.now()): ProviderU
 }
 
 export function codexLiveUsage(usage: CodexUsage, now = Date.now()): ProviderUsage {
+  const percent = (window: CodexUsageWindow) =>
+    hasCodexWindow(window) ? Math.round(window.used_percent) : null
   return {
-    short: Math.round(usage.primary.used_percent),
-    week: Math.round(usage.secondary.used_percent),
+    short: percent(usage.primary),
+    week: percent(usage.secondary),
     reset: usage.secondary.resets_at_ms > 0 ? hoursUntil(usage.secondary.resets_at_ms, now) : null,
     expires: null,
   }
 }
 
-/** `null` when there is no reading, such as no account sign-in or no Go subscription. */
 export function openCodeLiveUsage(usage: OpenCodeUsage, now = Date.now()): ProviderUsage | null {
   if (usage.status !== 'ready' || !usage.windows.length) return null
   const find = (label: string) => usage.windows.find((window) => window.label === label)
