@@ -43,6 +43,9 @@ Mac synced through: `v1.7.0` (`80e44a3`)
   - Files: `src/lib/playbooks/state.usage.ts`, `src/components/modals/preferences/playbooks/UsageBar.tsx`
 - `skip` (web view playbooks editor; the Mac app has none) · `ui` · feat(playbooks): show OpenCode Go quota in the visual editor
   - Files: `src/lib/playbooks/liveUsage.ts`, `src/lib/playbooks/catalog.ts`, `src/components/modals/preferences/playbooks/PlaybooksEditor.tsx`
+- `pending` · `ui` · fix(settings): fill the maximized Preferences window
+  - Files: `src/components/modals/preferences/PreferencesModal.module.css`
+  - Mac port: if the Settings window can be enlarged, let the header and page content follow its width instead of capping them at 960pt.
 - `pending` · `backend` · fix(router9): show a 9router started outside Alethe as running
   - Files: `src-tauri/src/integrations/router9.rs`, `src/lib/router9.ts`, `src/components/Router9/Router9Settings.tsx`
   - Contract: `router9_status` adds `externalRunning`, true when the app's own child is not running
