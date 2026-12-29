@@ -36,6 +36,9 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `backend` · fix(orchestrator): open Claude terminals without asking to trust Alethe's folder
+  - Files: `src-tauri/src/orchestrator/command.rs`, `src/lib/sessions/sessionLaunch.ts`
+  - Mac port: pass the `/orchestrate` folder with `--plugin-dir` instead of `--add-dir`, as a plugin named `alethe` (`.claude-plugin/plugin.json` plus `skills/orchestrate/SKILL.md`). Claude asks to trust an added folder on every launch and never remembers the answer.
 - `skip` (WebKitGTK crash; the Mac app uses native pickers) · `platform` · fix(ui): stop selects from crashing WebKitGTK
   - Files: `src/components/ui/Dropdown/index.tsx`, `src/components/modals/panes/RowSelect.tsx`
 - `pending` · `backend` · fix: find OpenCode in its installer folder
@@ -123,7 +126,7 @@ Mac synced through: `v1.7.0` (`80e44a3`)
   - Mac port (OpenCode and Antigravity workers): OpenCode is one process per turn: `opencode run --format json --auto [--session id] [--model m]`, plus `--standalone` when `run --help` lists it, prompt on stdin then closed, `PWD` set to the job's folder (it wins over the working directory), own process group so a kill reaches what an npm launcher started; the turn ends with the process. Antigravity stays open: `agy --input-format stream-json --output-format stream-json --dangerously-skip-permissions [--conversation id] [--model m] [--effort e]`, plus `--no-server` when listed, one `{"event":"user","message":{…}}` line per turn, `result.usage` counts the whole conversation. Steering either stops the process and resumes the session with the correction. stderr explains an exit without an answer.
   - Files (asking first and /orchestrate): `src-tauri/src/orchestrator_core/instructions.rs`, `src-tauri/src/orchestrator/command.rs`, `src-tauri/assets/orchestrate-command.md`, `src/lib/orchestrator/plannerIds.ts`, `src/lib/mcp/claudeMcpConfigs.ts`, `src/components/modals/preferences/orchestration/WorkersSettings.tsx`, `src/components/ChatView/chatPaneCommands.ts`
   - Contract (asking first and /orchestrate): `orchestration.start` is `ask` (default), `auto` or `manual`; a terminal may carry `orchestrate: true`.
-  - Mac port (asking first and /orchestrate): the MCP instructions and the description of `alethe_delegate` change with the setting; a session created to orchestrate, or grouped with a board, is told not to ask. Claude terminals get `--add-dir=<app data>/claude-commands`, a folder holding `.claude/skills/orchestrate/SKILL.md`, only while orchestration is on; chats have a local `/orchestrate` that sends the request in words.
+  - Mac port (asking first and /orchestrate): the MCP instructions and the description of `alethe_delegate` change with the setting; a session created to orchestrate, or grouped with a board, is told not to ask. Claude terminals get `--plugin-dir=<app data>/claude-commands`, a plugin holding `.claude-plugin/plugin.json` and `skills/orchestrate/SKILL.md`, only while orchestration is on; chats have a local `/orchestrate` that sends the request in words.
   - Files (New session): `src/components/modals/panes/NewTerminalModal.tsx`, `src/components/modals/panes/NewTerminalOrchestration.tsx`, `src/lib/orchestrator/orchestratorRuns.ts`, `src/hooks/usePlannerJobs.ts`
   - Mac port (New session): Open as offers chat and terminal only; an Orchestrate switch below it adds a style, Minimal (workers inside the session) or Board (canvas grouped next to it, skipped when workers open on screen). The preference `lastOrchestration` (`off`, `minimal`, `board`) remembers it. Boards count a chat's conversation as a planner.
 - `pending` · `backend` · fix: pass the OpenCode bridge its endpoint and token

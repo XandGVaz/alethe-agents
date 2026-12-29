@@ -50,6 +50,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Fixed
 
+- **Claude terminals no longer ask to trust a folder every time they open.** With orchestration on,
+  Claude asked about a folder of Alethe's own at each start, because of how `/orchestrate` was handed
+  to it. The command works as before. Claude still asks once about a project that is new to it.
 - **The window no longer goes blank when a select opens on Linux.** With OpenBot
   or another app listening to accessibility events, opening a select in New session, the playbooks
   editor or another screen crashed the page and left an empty window.

@@ -78,8 +78,7 @@ export function claudeLaunchFlags(
   return [
     ...(mcpConfigPaths ?? []).flatMap((path) => ['--mcp-config', path]),
     ...(hooksSettingsPath ? ['--settings', hooksSettingsPath] : []),
-    // Joined, because the flag takes a list and would swallow a prompt that follows it.
-    ...(commandDir ? [`--add-dir=${commandDir}`] : []),
+    ...(commandDir ? [`--plugin-dir=${commandDir}`] : []),
   ]
 }
 
