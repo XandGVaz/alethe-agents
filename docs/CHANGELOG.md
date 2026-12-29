@@ -50,6 +50,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Fixed
 
+- **The window no longer goes blank when a select opens on Linux.** With OpenBot
+  or another app listening to accessibility events, opening a select in New session, the playbooks
+  editor or another screen crashed the page and left an empty window.
 - **OpenCode is found when installed with its official installer.** On Linux and macOS, Alethe now
   looks in `~/.opencode/bin`, so OpenCode Go usage shows up even when the app is opened from the
   desktop menu, which does not load your shell's PATH.
