@@ -36,6 +36,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (Linux WebKitGTK only) · `platform` · feat(linux): turn on the DMABUF renderer on Intel GPUs
+  - Files: `src-tauri/src/system/webview_rendering.rs`
 - `pending` · `backend` · fix(orchestrator): open Claude terminals without asking to trust Alethe's folder
   - Files: `src-tauri/src/orchestrator/command.rs`, `src/lib/sessions/sessionLaunch.ts`
   - Mac port: pass the `/orchestrate` folder with `--plugin-dir` instead of `--add-dir`, as a plugin named `alethe` (`.claude-plugin/plugin.json` plus `skills/orchestrate/SKILL.md`). Claude asks to trust an added folder on every launch and never remembers the answer.
