@@ -36,6 +36,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (web view rendering only) · `ui` · fix(ui): draw the working indicator as one masked element
+  - Files: `src/components/ui/DotmCircular2/index.tsx`, `src/components/ui/DotmCircular2/ringMask.ts`
 - `skip` (Linux WebKitGTK only) · `ui` · feat(terminal): draw Linux terminals with WebGL when DMABUF is on
   - Files: `src/components/XTermView/terminalWebgl.ts`, `src-tauri/src/system/webview_rendering.rs`
 - `skip` (Linux WebKitGTK only) · `platform` · feat(linux): turn on the DMABUF renderer on Intel GPUs
