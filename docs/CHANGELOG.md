@@ -57,6 +57,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Fixed
 
+- **Working agents no longer slow the app down on Linux.** The animated ring that marks a working
+  agent made the web view redraw most of the window up to 60 times a second. It now moves in 8 steps
+  a second and redraws only itself. It looks nearly the same, without the slight pulse of each dot.
 - **Claude terminals no longer ask to trust a folder every time they open.** With orchestration on,
   Claude asked about a folder of Alethe's own at each start, because of how `/orchestrate` was handed
   to it. The command works as before. Claude still asks once about a project that is new to it.
