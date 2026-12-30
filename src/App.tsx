@@ -7,7 +7,7 @@ import styles from './App.module.css'
 import { useAppPreferenceSync } from './app/useAppPreferenceSync'
 import { useAppStartupTasks } from './app/useAppStartupTasks'
 import { useSidebarResize } from './app/useSidebarResize'
-import homeBackground from './assets/home-bg-right.png'
+import { BootScreen } from './components/BootScreen'
 import { ContributedOverlays } from './components/ContributedOverlays'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { FocusOverlay } from './components/FocusOverlay'
@@ -20,7 +20,6 @@ import { AppModals } from './components/modals/AppModals'
 import { ProjectSidebar as ProjectSidebarView } from './components/ProjectSidebar'
 import { RightSidebar as RightSidebarView } from './components/RightSidebar'
 import { TitleBar as TitleBarView } from './components/TitleBar'
-import { AsciiEffect } from './components/ui/AsciiEffect'
 import { useAgentBrowserOffers } from './hooks/useAgentBrowserOffers'
 import { useAgentHookBridge } from './hooks/useAgentHookBridge'
 import { useAgentsSidebarAutoOpen } from './hooks/useAgentsSidebarAutoOpen'
@@ -45,7 +44,6 @@ import { useWindowOpacitySync } from './hooks/useWindowOpacitySync'
 import { WorkersOnScreenBridge } from './hooks/useWorkersOnScreen'
 import { resumeAgentCanvasMirror } from './lib/agents/agentCanvasMirror'
 import { APP_SHELL_ID } from './lib/appShell'
-import { useT } from './lib/i18n'
 import { sidebarOpenWidth, visibilityFromPanelResize } from './lib/sidebar/sidebarPanelState'
 import { useSidebarViews } from './lib/sidebar/viewPlacement'
 import { useProjectsStore } from './stores/projectsStore'
@@ -96,49 +94,6 @@ const openRightSidebar = (left: SidebarPanelRef, right: SidebarPanelRef): void =
     useProjectsStore.getState().preferences.rightSidebarWidth,
     RIGHT_SIDEBAR_MIN_PX,
   )
-
-function LoadingScreen({ reducedMotion = false }: { reducedMotion?: boolean }) {
-  const t = useT()
-  return (
-    <div className={styles.loadingScreen} role="status" aria-label={t('loading.initializing')}>
-      <div className={styles.loadingBackdrop} aria-hidden="true">
-        <AsciiEffect
-          imageSrc={homeBackground}
-          alt=""
-          variant="flow"
-          fontSize={8}
-          reducedMotion={reducedMotion}
-          brightnessBoost={2.25}
-          contrast={1.15}
-          threshold={0.02}
-          flowSpeed={0.16}
-          flowStrength={9}
-          mouseRadius={260}
-          mouseStrength={16}
-          scale={1}
-          fit="cover"
-          colors={['var(--fg-muted)', 'var(--fg)']}
-          backgroundColor="transparent"
-        />
-      </div>
-      <div className={styles.loadingInner}>
-        <div className={styles.loadingWordmark}>Alethe</div>
-        <div className={styles.loadingConsole}>
-          <span className={styles.loadingPrompt} aria-hidden="true">
-            ›
-          </span>
-          <span>{t('loading.initializing')}</span>
-          <span className={styles.loadingCursor} aria-hidden="true" />
-        </div>
-        <div className={styles.loadingRail} aria-hidden="true">
-          {Array.from({ length: 12 }, (_, index) => (
-            <span key={index} />
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
 
 export default function App() {
   const hydrate = useProjectsStore((s) => s.hydrate)
@@ -413,13 +368,12 @@ export default function App() {
 
   useAppStartupTasks(hydrated)
 
-  if (!hydrated) {
-    // Persisted preferences are not known yet, so keep startup decorative motion static.
-    return <LoadingScreen reducedMotion />
-  }
+  // First child of both returns, so it is the same screen that fades out over the shell.
+  if (!hydrated) return <BootScreen />
 
   return (
     <>
+      <BootScreen />
       <div className={styles.appShell} id={APP_SHELL_ID} tabIndex={-1}>
         <TitleBar />
         <PanelGroup
