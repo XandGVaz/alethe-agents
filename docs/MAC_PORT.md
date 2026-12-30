@@ -54,6 +54,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
   - Files: `src-tauri/src/agents/cli_resolver/search_dirs.rs`
   - Mac port: when looking for the `opencode` CLI, also search `~/.opencode/bin`, where its official installer puts it; an app opened from Finder does not get the PATH set in the shell's rc file.
 
+- `skip` (web view playbooks editor; the Mac app has none) · `ui` · feat(playbooks): take the provider catalog from the installed skill
+  - Files: `src/lib/playbooks/providerCatalog.ts`, `src/lib/playbooks/catalog.ts`, `src-tauri/src/orchestrator/provider_catalog.rs`
 - `pending` · `ui` · feat(chat): drop the cost from chat replies and workers
   - Files: `src/components/ChatView/AssistantMessage.tsx`, `src/components/ChatView/ChatOrchestrationWorker.tsx`
   - Mac port: the footer of an assistant reply lists model, duration and tokens but no `$` amount, and a worker's stats in the chat show time and tokens only. Orchestrator panes still show cost.
