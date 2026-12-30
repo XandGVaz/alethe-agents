@@ -51,6 +51,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
   - Files: `src-tauri/src/agents/cli_resolver/search_dirs.rs`
   - Mac port: when looking for the `opencode` CLI, also search `~/.opencode/bin`, where its official installer puts it; an app opened from Finder does not get the PATH set in the shell's rc file.
 
+- `skip` (web view playbooks editor; the Mac app has none) · `ui` · feat(playbooks): show the quota readings the skill saved, with their age
+  - Files: `src/lib/playbooks/skillUsage.ts`, `src/components/modals/preferences/playbooks/UsageBar.tsx`, `src-tauri/src/orchestrator/skill_usage.rs`
 - `skip` (web view playbooks editor; the Mac app has none) · `ui` · feat(playbooks): take the provider catalog from the installed skill
   - Files: `src/lib/playbooks/providerCatalog.ts`, `src/lib/playbooks/catalog.ts`, `src-tauri/src/orchestrator/provider_catalog.rs`
 - `pending` · `ui` · feat(chat): drop the cost from chat replies and workers
