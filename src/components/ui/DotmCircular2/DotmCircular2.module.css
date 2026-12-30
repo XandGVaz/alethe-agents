@@ -26,7 +26,8 @@
   background: var(--ring-fill);
   -webkit-mask: var(--ring-mask) 0 0 / var(--ring-strip) var(--ring-frame) no-repeat;
   mask: var(--ring-mask) 0 0 / var(--ring-strip) var(--ring-frame) no-repeat;
-  animation: ringFrames calc(0.6s / var(--ring-speed)) steps(4, end) infinite;
+  animation: ringFrames calc(0.6s / var(--ring-speed) / var(--motion-pace, 1)) steps(4, end)
+    infinite;
 }
 
 .muted .ring {
