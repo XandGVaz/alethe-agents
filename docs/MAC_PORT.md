@@ -36,6 +36,14 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (WebKitGTK compositing and web layout libraries; the Mac app has its own native panes) · `platform` · fix(terminal): keep the scroll layer from being repainted on resize
+  - Files: `src/components/XTermView/XTermView.module.css`, `src/components/XTermView/terminalBackground.ts`
+- `pending` · `ui` · fix(layout): keep the sidebar under the pointer and reopen it at its width
+  - Files: `src/App.tsx`, `src/app/useSidebarResize.ts`
+  - Mac port: the width is saved once, after the drag ends; a sidebar that is closed and opened again, or that starts closed, opens at the saved width and not at the minimum
+- `pending` · `ui` · fix(layout): resize the grid without refitting terminals mid-drag
+  - Files: `src/hooks/useGridCellDrag.ts`, `src/components/XTermView/xtermSession.resize.ts`
+  - Mac port: while a grid edge is dragged only the frames move; the layout is saved and each terminal is refitted once, on release
 - `skip` (web view rendering only) · `ui` · fix(ui): draw the working indicator as one masked element
   - Files: `src/components/ui/DotmCircular2/index.tsx`, `src/components/ui/DotmCircular2/ringMask.ts`
 - `skip` (Linux WebKitGTK only) · `ui` · feat(terminal): draw Linux terminals with WebGL when DMABUF is on
