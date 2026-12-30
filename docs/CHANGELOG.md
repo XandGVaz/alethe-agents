@@ -88,6 +88,11 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 - **Maximized Settings uses the whole window.** On every page, the content and the header buttons now
   follow the window width when Settings is maximized, instead of stopping at 960px and leaving the
   right side empty.
+- **Resizing sidebars and terminals is smooth.** On Linux with GPU rendering, dragging a divider next
+  to a terminal could freeze the window and take several GB of memory. A sidebar also stopped
+  following the mouse after a pause in the drag, and opened again at its smallest width instead of
+  the one you chose. Dragging the edges of a grid no longer refits every terminal along the way:
+  they adjust once, when you let go.
 
 ## [1.7.12] — 2026-12-27
 
