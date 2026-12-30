@@ -49,6 +49,9 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ### Changed
 
+- **The working indicator follows the Motion setting.** Reduced, the default, now slows the ring
+  instead of leaving it at full speed, so most people will see a slower ring. Animated brings the
+  previous speed back. If your system asks for reduced motion, the ring stays static as before.
 - **OpenCode Go quota in the playbooks editor.** The editor reads the OpenCode Go 5-hour, weekly and
   monthly limits when its usage reading is on, instead of always showing a sample 20%.
 - **"No reading" instead of sample quota in the playbooks editor.** A provider whose quota Alethe
