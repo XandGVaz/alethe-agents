@@ -98,6 +98,8 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
   following the mouse after a pause in the drag, and opened again at its smallest width instead of
   the one you chose. Dragging the edges of a grid no longer refits every terminal along the way:
   they adjust once, when you let go.
+- **Smooth zoom in the playbooks editor on Linux.** Zooming the diagram with the mouse wheel no longer
+  freezes for a third of a second at each step.
 
 ## [1.7.12] — 2026-12-27
 

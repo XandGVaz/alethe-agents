@@ -36,6 +36,8 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `skip` (Linux WebKitGTK only; the Mac app draws its own canvas) · `platform` · fix(playbooks): stop the zoom from freezing on Linux
+  - Files: `src/components/modals/preferences/playbooks/Playbooks.module.css`
 - `pending` · `ui` · feat(ui): slow the working indicator with the Motion setting
   - Files: `src/app/useMotionPreferenceSync.ts`, `src/app/useAppPreferenceSync.ts`, `src/OrchestrationWindow.tsx`, `src/styles/tokens.css`, `src/components/ui/DotmCircular2/DotmCircular2.module.css`, `src/lib/i18n/messages/`
   - Mac port: with `motionPreference` `reduced` (the default) the agent working ring turns five times slower (one turn takes 2.5 s instead of 0.5 s) and never stops; `animated` keeps the previous speed. The system's reduce-motion setting still shows a static ring. `motionPreference` is already synced; no contract change.
